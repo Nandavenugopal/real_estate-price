@@ -1,0 +1,53 @@
+-----------------------------------------------------------------
+ridge regresion
+Best params: {'model__alpha': 10.0}
+Test RMSE on log scale: 0.39768327466818104
+Test RMSE (price): 5108922.679981937
+Saved pipeline to house_price_model.joblib
+
+-----------------------------------------------------------
+randomforest
+
+
+Fitting 3 folds for each of 12 candidates, totalling 36 fits
+Best Params: {'model__max_depth': 10, 'model__min_samples_split': 5, 'model__n_estimators': 200}
+Test RMSE (log): 0.4246580636716831
+Test RMSE (price): 5476550.112189991
+Saved Random Forest model to house_price_model_rf.joblib
+
+-------------------------------------------------------------
+xgboost
+
+Fitting 3 folds for each of 36 candidates, totalling 108 fits
+Best Params: {'model__learning_rate': 0.05, 'model__max_depth': 4, 'model__n_estimators': 200, 'model__subsample': 0.8}
+Test RMSE (log): 0.430355707024025
+Test RMSE (price): 5433638.163326312
+Saved XGBoost model to house_price_model_xgb.joblib
+
+------------------------------------------------------------------
+CATBOOST
+
+CatBoost RMSE (log): 0.43407776534443654
+CatBoost RMSE (price): 5516535.591324396
+Saved → house_price_model_catboost.joblib
+-------------------------------------------------------------------
+LIGHTGBM
+LightGBM RMSE (price): 5930073.09012996
+Saved → house_price_model_lgbm.joblib
+
+--------------------------------------------------------------------
+
+TabTransformer...
+
+TabTransformer RMSE (log): 0.4002208628952788
+TabTransformer RMSE (price): 5179070.901869562
+
+Saved Model Weights → tabtransformer_weights.pth
+Saved Metadata → tabtransformer_metadata.joblib
+-----------------------------------------------------------------------
+
+
+Model	                     RMSE (log scale) ↓	           RMSE (price scale)       ↓	Comment
+Ridge Regression	                0.3977	               ₹ 5,108,922                  Best accuracy,simplest model
+Random Forest	                    0.4247	               ₹ 5,476,550	                Slightly worse,good interpretability
+XGBoost	                            0.4304		           ₹ 5,433,638                  Close to RF, more complex

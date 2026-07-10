@@ -1,0 +1,191 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Real Estate Price Predictor</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap');
+
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: 'Poppins', sans-serif;
+      background: url("/static/background.jpeg") no-repeat center center fixed;
+      background-size: cover;
+      height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .container {
+      background: rgba(255, 255, 255, 0.25);
+      backdrop-filter: blur(15px);
+      padding: 35px;
+      border-radius: 20px;
+      width: 90%;
+      max-width: 420px;
+      box-shadow: 0 8px 32px rgba(31, 38, 135, 0.37);
+      color: #fff;
+      animation: fadeIn 1.2s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    h2 {
+      text-align: center;
+      color: black;
+      font-size: 24px;
+      font-weight: 600;
+      margin-bottom: 25px;
+    }
+
+    label {
+      display: block;
+      margin-top: 12px;
+      color: #fff;
+      font-weight: 500;
+    }
+
+    input, select {
+      width: 100%;
+      padding: 10px 12px;
+      margin-top: 5px;
+      border-radius: 10px;
+      border: none;
+      outline: none;
+      font-size: 15px;
+      background: rgba(255,255,255,0.85);
+      color: #333;
+    }
+
+    button {
+      width: 100%;
+      background: linear-gradient(135deg, #42a5f5, #7E57C2);
+      border: none;
+      padding: 12px;
+      margin-top: 25px;
+      border-radius: 10px;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+      color: #fff;
+      transition: 0.3s;
+    }
+
+    button:hover {
+      background: linear-gradient(135deg, #5C6BC0, #26C6DA);
+      transform: translateY(-2px);
+    }
+
+    #result {
+      margin-top: 20px;
+      text-align: center;
+      font-weight: bold;
+      font-size: 18px;
+      background: rgba(0,0,0,0.45);
+      padding: 12px;
+      border-radius: 10px;
+      display: none;
+      color: #fff;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <h2>🏡 Real Estate Price Predictor</h2>
+
+    <label>Area (sqft)</label>
+    <input id="area" type="number" value="1200">
+
+    <label>BHK</label>
+    <input id="bhk" type="number" value="2">
+
+    <label>Bath</label>
+    <input id="bath" type="number" value="2">
+
+    <label>Balcony</label>
+    <input id="balcony" type="number" value="1">
+
+    <label>Parking</label>
+    <input id="parking" type="number" value="1">
+
+    <label>Furnishing</label>
+    <select id="furnishing">
+      <option>Unfurnished</option>
+      <option>Semi-Furnished</option>
+      <option>Fully-Furnished</option>
+    </select>
+
+    <label>Property Type</label>
+    <select id="ptype">
+      <option>Apartment</option>
+      <option>Villa</option>
+      <option>Independent House</option>
+    </select>
+
+    <label>Age (in years)</label>
+    <input id="age" type="number" value="5">
+
+    <label>Location</label>
+    <input id="location" type="text" value="Ameerpet">
+
+    <button id="predictBtn">Estimate Price</button>
+
+    <div id="result"></div>
+  </div>
+
+
+<script>
+document.getElementById('predictBtn').addEventListener('click', async () => {
+
+  const payload = {
+    area_sqft: Number(document.getElementById('area').value),
+    bhk: Number(document.getElementById('bhk').value),
+    bath: Number(document.getElementById('bath').value),
+    balcony: Number(document.getElementById('balcony').value),
+    parking: Number(document.getElementById('parking').value),
+    furnishing: document.getElementById('furnishing').value,
+    property_type: document.getElementById('ptype').value,
+    age: Number(document.getElementById('age').value),
+    location: document.getElementById('location').value
+  };
+
+  const resultEl = document.getElementById('result');
+  resultEl.style.display = "block";
+  resultEl.textContent = 'Predicting...';
+
+  try {
+    const resp = await fetch('/predict', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify(payload)
+    });
+
+    const data = await resp.json();
+
+    if (resp.ok) {
+      let html = `<strong>Estimated Price:</strong> ₹${data.predicted_price_rounded.toLocaleString()}`;
+
+      if (data.lower_price && data.upper_price) {
+        html += `<br><span style="color:yellow;font-weight:bold;">Confidence Range: ₹${data.lower_price.toLocaleString()} - ₹${data.upper_price.toLocaleString()}</span>`;
+      }
+
+      resultEl.innerHTML = html;
+    } 
+    else {
+      resultEl.innerHTML = `<span style="color:red;">Error: ${data.error}</span>`;
+    }
+
+  } catch (error) {
+    resultEl.innerHTML = `<span style="color:red;">Server Error. Try again.</span>`;
+  }
+});
+</script>
+
+</body>
+</html>
